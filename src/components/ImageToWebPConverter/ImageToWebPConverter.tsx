@@ -199,7 +199,7 @@ export const ImageToWebPConverter = ({
     document.body.removeChild(a);
   };
 
-  const downloadAll = async () => {
+  const downloadAllAsZip = async () => {
     const completedImages = images.filter((img) => img.status === "completed");
     if (completedImages.length === 0) return;
 
@@ -244,6 +244,16 @@ export const ImageToWebPConverter = ({
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const downloadAllIndividual = () => {
+    const completedImages = images.filter((img) => img.status === "completed");
+    if (completedImages.length === 0) return;
+
+    // Download all files simultaneously (browsers may limit this)
+    completedImages.forEach((img) => {
+      downloadImage(img);
+    });
   };
 
   const clearAll = () => {
@@ -396,16 +406,28 @@ export const ImageToWebPConverter = ({
             </button>
           )}
           {hasConverted && (
-            <button
-              onClick={downloadAll}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={
-                isProcessing ||
-                !images.some((img) => img.status === "completed")
-              }
-            >
-              Download All as ZIP
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={downloadAllAsZip}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={
+                  isProcessing ||
+                  !images.some((img) => img.status === "completed")
+                }
+              >
+                Download ZIP
+              </button>
+              <button
+                onClick={downloadAllIndividual}
+                className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={
+                  isProcessing ||
+                  !images.some((img) => img.status === "completed")
+                }
+              >
+                Download All
+              </button>
+            </div>
           )}
         </div>
       )}
