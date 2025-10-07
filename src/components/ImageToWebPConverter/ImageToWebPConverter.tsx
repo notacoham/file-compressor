@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import type { ChangeEvent } from "react";
+import JSZip from "jszip";
 
 interface ImageFile {
   file: File;
@@ -198,12 +199,51 @@ export const ImageToWebPConverter = ({
     document.body.removeChild(a);
   };
 
-  const downloadAll = () => {
-    images
-      .filter((img) => img.status === "completed")
-      .forEach((img) => {
-        setTimeout(() => downloadImage(img), 100);
-      });
+  const downloadAll = async () => {
+    const completedImages = images.filter((img) => img.status === "completed");
+    if (completedImages.length === 0) return;
+
+    setIsProcessing(true);
+
+    try {
+      const zip = new JSZip();
+
+      // Add each converted image to the ZIP
+      for (const image of completedImages) {
+        // Fetch the blob from the converted URL
+        const response = await fetch(image.convertedUrl);
+        const blob = await response.blob();
+
+        // Get the file extension and create new filename
+        const extension = getFileExtension(outputFormat);
+        const newFilename = image.originalName.replace(/\.[^.]+$/, extension);
+
+        // Add file to ZIP
+        zip.file(newFilename, blob);
+      }
+
+      // Generate the ZIP file
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+
+      // Create download link
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `converted-images-${new Date()
+        .toISOString()
+        .slice(0, 10)}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error creating ZIP file:", error);
+      alert(
+        "Error creating ZIP file. Please try downloading individual files."
+      );
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const clearAll = () => {
@@ -364,7 +404,7 @@ export const ImageToWebPConverter = ({
                 !images.some((img) => img.status === "completed")
               }
             >
-              Download All
+              Download All as ZIP
             </button>
           )}
         </div>
