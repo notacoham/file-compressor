@@ -292,10 +292,10 @@ export const ImageToWebPConverter = ({
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold text-gray-900">
-          Image Format Converter
+          Image Format Compressor
         </h1>
         <p className="text-gray-600">
-          Convert images between WebP, PNG, and JPEG formats
+          Compress images to WebP, PNG, and JPEG formats
         </p>
       </div>
 
@@ -307,7 +307,7 @@ export const ImageToWebPConverter = ({
             htmlFor="output-format"
             className="block text-sm font-medium text-gray-700 mb-2"
           >
-            Convert to Format
+            Image Format
           </label>
           <select
             id="output-format"
