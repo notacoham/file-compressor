@@ -292,7 +292,7 @@ export const ImageToWebPConverter = ({
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold text-gray-900">
-          Image Format Compressor
+          Image Compressor
         </h1>
         <p className="text-gray-600">
           Compress images to WebP, PNG, and JPEG formats
